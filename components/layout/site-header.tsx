@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import DesktopNavigation from "@/components/layout/desktop-navigation";
@@ -12,13 +13,14 @@ export default function SiteHeader() {
           href="/"
           aria-label="Shepherd View Properties home"
         >
-          <span className="brand-lockup__name">Shepherd View</span>
-          <span className="brand-lockup__company">
-            Properties Nig. Ltd.
-          </span>
-          <span className="brand-lockup__tagline">
-            Where Dreams Find a Home
-          </span>
+          <Image
+            className="brand-lockup__logo"
+            src="/logo.png"
+            alt="Shepherd View Properties"
+            width={600}
+            height={596}
+            priority
+          />
         </Link>
 
         <DesktopNavigation />

@@ -185,6 +185,12 @@
   text-decoration: none;
 }
 
+.brand-lockup__logo {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+}
+
 .brand-lockup__name {
   font-family: var(--font-display), Georgia, serif;
   font-size: 1.5rem;
@@ -1161,6 +1167,11 @@
     height: 72px;
   }
 
+  .brand-lockup__logo {
+    width: 60px;
+    height: 60px;
+  }
+
   .site-header__brand {
     padding: 0.35rem 0.55rem;
   }
@@ -1349,5 +1360,41 @@
 
   .home-hero__scroll-cue {
     display: none;
+  }
+}
+
+.whatsapp-float {
+  position: fixed;
+  z-index: 15;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #25d366;
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgb(3 18 44 / 24%);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.whatsapp-float:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #1fbd59;
+}
+
+.whatsapp-float:disabled {
+  background: #638b74;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .whatsapp-float {
+    width: 52px;
+    height: 52px;
   }
 }

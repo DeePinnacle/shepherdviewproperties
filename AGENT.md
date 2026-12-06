@@ -1135,7 +1135,7 @@ Track every missing item here. Remove a line only when the company has supplied 
 | 2 | Official brand hex values (logo sampled ≈ navy `#0A2A68`, orange `#F7700A`; brief tokens `#062559` / `#DE6C1F` in use) | Design tokens | Pending confirmation |
 | 3 | Office address and Google Maps link/embed | Contact, footer, structured data | Pending |
 | 4 | Phone number(s) | Contact, footer, CTAs | Pending |
-| 5 | WhatsApp number (international format) | All inquiry flows | Pending |
+| 5 | WhatsApp number (international format) | All inquiry flows | Supplied; configured in `lib/config/site.ts` |
 | 6 | Business email | Contact, mailto fallback | Pending |
 | 7 | Operating hours (incl. Sundays/holidays) | Contact, inspection time options | Pending |
 | 8 | Social media URLs | Footer, contact | Pending |

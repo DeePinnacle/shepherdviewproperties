@@ -29,15 +29,15 @@ import PropertySearch from "@/components/sections/property-search";
 
 const heroImages = [
   {
-    src: "/images/hero/hero-slide-01.svg",
+    src: "/hero-image-1.png",
     alt: "Illustrative modern home placeholder; replace with approved property photography.",
   },
   {
-    src: "/images/hero/hero-slide-02.svg",
+    src: "/hero-image-02.png",
     alt: "Illustrative residential architecture placeholder; replace with approved property photography.",
   },
   {
-    src: "/images/hero/hero-slide-03.svg",
+    src: "/hero-image-3.png",
     alt: "Illustrative estate scene placeholder; replace with approved property photography.",
   },
 ] as const;
@@ -161,9 +161,9 @@ export default function HomeHero() {
       </div>
       <div className="home-hero__shade" aria-hidden="true" />
       <SiteHeader />
-      <p className="home-hero__placeholder-note">
+      {/* <p className="home-hero__placeholder-note">
         Illustrative imagery
-      </p>
+      </p> */}
 
       <div className="home-hero__inner">
         <div className="home-hero__copy">

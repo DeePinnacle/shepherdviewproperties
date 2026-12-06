@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -109,10 +110,13 @@ export default function MobileNavigation() {
                   onClick={closeMenu}
                   aria-label="Shepherd View Properties home"
                 >
-                  <span className="brand-lockup__name">Shepherd View</span>
-                  <span className="brand-lockup__company">
-                    Properties Nig. Ltd.
-                  </span>
+                  <Image
+                    className="brand-lockup__logo"
+                    src="/logo.png"
+                    alt="Shepherd View Properties"
+                    width={600}
+                    height={596}
+                  />
                 </Link>
                 <MenuToggle isOpen onClick={closeMenu} />
               </div>
