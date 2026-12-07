@@ -187,7 +187,7 @@ export default function EstateProperties({ estates }: Readonly<EstatePropertiesP
         <div className="absolute -bottom-40 left-1/3 h-80 w-80 rounded-full bg-blue-200/30 blur-3xl sm:h-[28rem] sm:w-[28rem]" />
       </div>
 
-      <div className="relative mx-auto w-full px- sm:px-6">
+      <div className="relative mx-auto w-full px-4 sm:px-6">
         <div className="max-w-3xl">
           <p className="mb-3 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.16em] text-brand-orange sm:text-sm">
             <span aria-hidden="true" className="h-px w-8 bg-brand-orange-logo" />
