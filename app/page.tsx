@@ -1,6 +1,10 @@
 import HomeHero from "@/components/sections/home-hero";
+import EstateProperties from "@/components/sections/estate-properties";
+import { getHomepageEstates } from "@/features/estates/data/estate-accessors";
 
-export default function Home() {
+export default async function Home() {
+  const estates = await getHomepageEstates();
+
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -8,6 +12,7 @@ export default function Home() {
       </a>
       <main id="main-content">
         <HomeHero />
+        <EstateProperties estates={estates} />
       </main>
     </>
   );

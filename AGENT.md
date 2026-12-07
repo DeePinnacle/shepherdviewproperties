@@ -279,6 +279,7 @@ src/
       types/
       utils/                     # filter/sort/paginate, url-params, formatters
     projects/
+    estates/                     # Estate grouping, estate cards, estate detail data/accessors
     inquiries/                   # InquiryForm, schemas, whatsapp builders
     testimonials/
     team/
@@ -292,6 +293,7 @@ src/
   data/                          # static datasets (the "database")
     properties.ts
     projects.ts
+    estates.ts                    # parent estate/development records
     services.ts
     team.ts
     testimonials.ts
@@ -523,6 +525,211 @@ export type FaqCategory =
   | "property-management" | "investment" | "general";
 
 export interface CompanyStat { id: string; label: string; value: number; suffix?: string; verified: boolean; }
+
+### 6.6 Estate / development grouping and property relationship
+
+**Core content hierarchy:**
+
+```text
+Homepage
+└── Estate / Development section (one section per estate)
+    ├── Estate summary: name, location, short description, image, status
+    ├── Property listing card 1 → /properties/[property-slug]
+    ├── Property listing card 2 → /properties/[property-slug]
+    └── View all properties in this estate → /properties?estate=[estate-slug]
+
+Estate / development detail page: /projects/[estate-slug]
+└── Estate overview, location, gallery, available property types/listings
+    └── Each listing opens its own /properties/[property-slug] detail page
+```
+
+- An **estate/development** is the parent grouping and is not itself a saleable property listing.
+- A **property listing** is an individual offering within that estate: for example, a 3-bedroom terrace duplex or a 500 sqm plot/house allocation.
+- The homepage MUST show estates/developments as distinct groups. Under each group, show the individual listings associated with that estate. Do not flatten all listings into one undifferentiated homepage grid.
+- Every listing MUST have its own stable ID, unique slug, reference ID and detail route. The "View Details" link on a card MUST open that exact listing, never a generic estate page.
+- The estate title, image or "Explore Estate" link may open `/projects/[estate-slug]`. The listing card's "View Details" opens `/properties/[property-slug]`.
+- The estate detail page may show all of its child listings. Each child listing still has its own independent property detail page.
+- A listing belongs to one estate via `estateId`. Do not duplicate estate descriptions and location data across every property record; resolve the parent estate through an accessor.
+- The catalogue at `/properties` remains a cross-estate catalogue. Add an `estate` URL filter whose options are derived from estate records. Estate-specific listing links should preserve the estate filter.
+- Estate grouping must work on desktop and mobile. Use an editorial estate heading/intro followed by a responsive property grid; do not create a separate full-page section for every individual listing.
+
+#### Estate model
+
+Add `data/estates.ts`, `features/estates/types/estate.ts` (or the existing shared project types if the repository structure requires it), and `features/estates/data/` accessors. The Estate model should be:
+
+```ts
+export interface Estate {
+  id: string;
+  slug: string;
+  name: string;
+  location: Location;
+  summary: string;
+  description?: string;
+  heroImage?: ImageAsset;
+  images: ImageAsset[];
+  status?: "available" | "ongoing" | "upcoming" | "completed";
+  highlights: string[];
+  propertyIds: string[];
+  flyerClaims?: string[];       // verbatim/faithful claims from supplied marketing material
+  verificationStatus: "unverified" | "partially-verified" | "verified";
+  isPublished: boolean;
+  isDemo: boolean;
+  sourceNote?: string;
+  updatedAt: string;
+}
+```
+
+Extend `PropertyBase` with:
+
+```ts
+estateId?: string;              // parent estate/development, when applicable
+isPublished: boolean;            // false until the listing content is approved for the live site
+verificationStatus: "unverified" | "partially-verified" | "verified";
+previousPrice?: number;          // only where a previous price is explicitly shown on source material
+priceBasis?: "land-allocation" | "completed-property" | "development-package" | "unspecified";
+sourceNote?: string;             // internal editorial note; never render as public copy
+```
+
+These additions do not replace `isDemo`. `isDemo` means invented/illustrative test data. Flyer-derived information is **source-backed but unverified**, not invented demo content: keep `isDemo: false`, `isPublished: false`, and `verificationStatus: "unverified"` until the company confirms it. Do not let an unverified record appear in production just because `isDemo` is false.
+
+#### Data accessors and validation
+
+Provide async accessors:
+- `getPublishedEstates()`
+- `getEstateBySlug(slug)`
+- `getFeaturedEstates()`
+- `getPropertiesByEstateId(estateId, { publishedOnly: true })`
+- `getEstateWithProperties(slug)`
+- `getPublishedProperties()` — MUST exclude `isPublished: false`, demo records in production, and any record that fails required-field validation.
+
+Integrity validation MUST check:
+- Every `estateId` on a property resolves to an estate.
+- Every `propertyIds` entry on an estate resolves to a property belonging to that estate.
+- Estate IDs/slugs and property IDs/slugs/reference IDs are unique.
+- Estate pages do not publish child listings that are unpublished or unverified.
+- Estate `propertyIds` and property `estateId` relationships agree.
+- A property may exist without an estate only when it is genuinely an independent listing.
+- No empty or fabricated property specifications are added to make a card look complete.
+
+#### Homepage estate presentation
+
+- Add an **Estates & Developments** section after the featured property/search area (the exact position may be adjusted to preserve the approved homepage composition).
+- Render one grouped block per published estate: estate name, location, concise approved summary, optional estate image, child property cards, and a "Explore [Estate]" link to `/projects/[estate-slug]`.
+- Each child card displays the standard PropertyCard information and links directly to its own `/properties/[slug]` page.
+- If an estate has many listings, show a sensible initial subset (e.g. 3–4) and a "View all properties in this estate" link to `/properties?estate=[slug]`. Do not silently omit listings from the estate detail page.
+- Hide an estate group if it has no published child listings unless the company has approved a standalone estate-development presentation.
+- Do not invent estate photos. Use clearly marked illustrative images during development and replace them with approved estate/property photographs before publication.
+
+#### Flyer-derived content rules
+
+The initial estate and listing dataset in Section 6.7 was transcribed from the owner's supplied property flyer(s) and the subsequent property-listing discussion. It is a **working content inventory**, not confirmation that every price is current, that every offering is a completed building, or that every advertised area is the size of a finished building.
+
+**Homepage-only owner authorization (2026-12-07):** The owner explicitly authorized all 40 Section 6.7 entries to appear in the homepage estate tabs as flyer-derived preview cards. Every card MUST prominently say "Unverified flyer information." Describe prices as amounts shown on the flyer and areas as figures shown with their basis unconfirmed. This exception does not publish records to the property catalogue or detail routes, establish availability, confirm price basis, imply a completed building, or verify legal/title claims. Keep those restrictions in force everywhere else.
+
+- Until approved photographs are supplied, cards may use distinct, replaceable local image paths. Missing image files MUST show a visible "Photo pending" fallback rather than a broken image; do not use unrelated stock images or represent the fallback as actual property photography.
+
+- Store flyer prices as `advertisedPrice`/draft source data until the company confirms what the price purchases. Do not assume that a flyer price is the price of a completed house.
+- The existing `price` field is the public listing price. Do not publish it until its basis, currency, applicable unit/plot, payment terms and validity have been confirmed.
+- Where the flyer shows promotional and previous prices, keep both as source values; display a struck-through previous price only after the company confirms the promotion is still valid and the comparison is accurate.
+- Do not calculate discounts, instalments, total costs or price-per-square-metre from the flyer.
+- A bedroom count, BQ, unit count or plot size must retain the exact wording/uncertainty shown in the source. Do not turn "4/5-bedroom" into a definite 4-bedroom or 5-bedroom listing.
+- Do not describe land allocation/development packages as completed houses. Do not claim that a building exists, is finished, has utilities, roads, fencing, security or amenities unless verified.
+- Flyer claims such as "FCDA Approved" or "FCDA C of O" are claims from the marketing material, not independently verified legal findings. Do not publish them as confirmed title status until the company supplies supporting documentation and approves the wording.
+- Keep an internal `sourceNote` and `verificationStatus`; do not render internal notes to visitors.
+- Before publishing any record, confirm: price basis, availability, exact unit/plot size, whether the structure is completed or proposed, title/documentation wording, payment schedule and duration, promotion validity, images, and the exact estate address.
+- If a fact is missing, omit the public field and add it to Section 24. Never fill it with a plausible guess.
+
+### 6.7 Initial estate and property inventory (flyer-derived; NOT approved for publication)
+
+The following is the working inventory grouped exactly by estate/development. Prices and specifications below are transcribed from the supplied flyer information discussed with the owner. Under the owner's homepage-only authorization in Section 6.6, the 40 entries may be shown as clearly unverified preview cards on the homepage. They MUST remain unpublished in the property catalogue and detail routes until verified. Use these as draft records linked by `estateId`; do not create one estate record for every property type.
+
+**1. Avalon City Phase 2**
+- Location: Ketti Village, after Chief Palace, Ketti, Abuja.
+- 3-Bedroom Semi-Detached Bungalow — 250 sqm — advertised promo ₦3,600,000; previous price shown ₦7,600,000.
+- 4-Bedroom Fully Detached Bungalow — 350 sqm — advertised promo ₦4,600,000; previous price shown ₦9,200,000.
+- 4/5-Bedroom Fully Detached Penthouse — 500 sqm — advertised promo ₦6,600,000; previous price shown ₦13,200,000.
+- 6/9-Unit Block of Flats — 800 sqm — advertised promo ₦13,000,000; previous price shown ₦26,000,000.
+- Confirm whether each area is plot/allocation size, what the price covers, the exact flat count, construction status, title and promotion validity.
+
+**2. City View Residence**
+- Location: Guzape II, Abuja.
+- 4-Bedroom Semi-Detached Duplex — 250 sqm — advertised ₦11,000,000.
+- 4/5-Bedroom Fully Detached Duplex — 500 sqm — advertised ₦22,000,000.
+- Flyer claims: 50% Mega Promo for the first 20 plots; 30% initial deposit; "FCDA C of O fully paid".
+- Confirm price basis, whether the first-20-plots offer remains available, deposit/payment terms and supporting documentation for the title wording.
+
+**3. Citylux Estate**
+- Location: Pyakasa, behind Diamond Estate, Abuja.
+- 3-Bedroom Terrace Duplex — 250 sqm — advertised ₦4,000,000.
+- 3-Bedroom Penthouse Bungalow — 400 sqm — advertised ₦7,500,000.
+- 4-Bedroom Fully Detached Duplex with BQ — 500 sqm — advertised ₦9,500,000.
+- Flyer describes a "Special Ember Mega Promo". Confirm price basis, promotion validity, building status, title and exact specifications.
+
+**4. Dreamcity Maitama 2**
+- Location: Garu Shere Road, Mpape, behind Police Estate, Maitama 2, Abuja.
+- 4-Bedroom Terrace Duplex — 250 sqm — advertised promo ₦3,000,000; previous price shown ₦6,000,000.
+- 4-Bedroom Semi-Detached Penthouse Duplex — 300 sqm — advertised promo ₦4,500,000; previous price shown ₦9,000,000.
+- 4/5-Bedroom Fully Detached Duplex with BQ — 500 sqm — advertised promo ₦6,000,000; previous price shown ₦12,000,000.
+- Flyer claims "FCDA Approved". Confirm what approval refers to, supporting documentation, price basis and promo validity.
+
+**5. Homesphere**
+- Location: Karsana, Abuja.
+- 4-Bedroom Terrace Duplex with BQ — 270 sqm — advertised ₦15,000,000.
+- 4-Bedroom Semi-Detached Duplex with BQ — 350 sqm — advertised ₦23,000,000.
+- 4-Bedroom Fully Detached Duplex with BQ — 400 sqm — advertised ₦28,000,000.
+- 3-Bedroom 4-Unit Block of Flats — 1,000 sqm — advertised ₦60,000,000.
+- Flyer claims "FCDA Approved". Confirm whether bedroom count is per flat, exact number of units, whether price is for land/allocation or completed building, and title/approval wording.
+
+**6. Paradise Valley Kuje**
+- Location: City Centre, Pegi, Kuje, Abuja; after Handmaid School.
+- 2-Bedroom Fully Detached Bungalow — 250 sqm — outright price shown ₦2,500,000; instalment price shown ₦5,500,000.
+- 3-Bedroom Fully Detached Bungalow with BQ — 500 sqm — outright price shown ₦5,000,000; instalment price shown ₦7,000,000.
+- 4/5-Bedroom Fully Detached Duplex with BQ — 600 sqm — outright price shown ₦6,000,000; instalment price shown ₦8,000,000.
+- 6-Unit Block of 2-Bedroom Flats — 1,000 sqm — outright price shown ₦10,000,000; instalment price shown ₦12,000,000.
+- Confirm whether prices cover land/allocation, construction or a development package; confirm instalment duration, schedule and exact unit details.
+
+**7. Skyline Exclusive City**
+- Location: Gousa District, Idu, Abuja.
+- 2-Bedroom Terrace Duplex — 150 sqm — advertised ₦5,400,000.
+- 3-Bedroom Terrace Duplex — 250 sqm — advertised ₦9,000,000.
+- 4-Bedroom Terrace Duplex — 300 sqm — advertised ₦10,800,000.
+- 4-Bedroom Fully Detached Duplex — 400 sqm — advertised ₦14,500,000.
+- 5-Bedroom Fully Detached Duplex — 500 sqm — advertised ₦18,000,000.
+- 1- and 2-Bedroom Apartments — 700 sqm figure shown — advertised ₦36,000,000.
+- Flyer describes a "Special Ember Mega Promo". Confirm what the 700 sqm refers to and whether ₦36,000,000 is for the whole development, a block or individual apartment units.
+
+**8. Smart City Asokoro Extension**
+- Location: Behind NAF Valley Estate, Asokoro, Abuja.
+- 3-Bedroom Terrace Duplex with BQ — 250 sqm — promo price shown ₦8,500,000; another price shown ₦18,000,000.
+- 4-Bedroom Fully Detached Duplex — 400 sqm — promo price shown ₦13,500,000; another price shown ₦20,000,000.
+- 4-Bedroom Fully Detached Duplex with BQ — 500 sqm — promo price shown ₦17,000,000; another price shown ₦35,000,000.
+- Flyer claims "FCDA Approved". Confirm which price is current, what each price covers, promotion validity and approval documentation.
+
+**9. Paradise Valley Kuje Phase 2**
+- Location: City Centre, Kuje, Abuja; before Navy Barracks.
+- 2-Bedroom Terrace Duplex — 180 sqm — advertised ₦950,000.
+- 2-Bedroom Fully Detached Bungalow — 250 sqm — advertised ₦1,950,000.
+- 3-Bedroom Fully Detached Bungalow with BQ — 500 sqm — advertised ₦4,450,000.
+- 4/5-Bedroom Fully Detached Duplex with BQ — 600 sqm — advertised ₦5,450,000.
+- Flyer claims "FCDA C of O". Confirm whether prices are for land/allocation or completed properties and obtain approval for any title claim.
+
+**10. Dreamlux Estate Zuba**
+- Location: Zuba, Abuja; behind College of Education.
+- 4-Bedroom Terrace Duplex — 250 sqm — advertised ₦2,000,000.
+- 4-Bedroom Fully Detached Bungalow — 500 sqm — advertised ₦5,000,000.
+- 4/5-Bedroom Fully Detached Duplex with BQ — 600 sqm — advertised ₦7,000,000.
+- Flyer describes a "Special Ember Mega Promo". Confirm price basis, promotion validity, building status, title and exact specifications.
+
+**11. Royal Haven Estate**
+- Location: Kurudu, Abuja; before Army Estate, Phase 5.
+- 3-Bedroom Terrace Duplex — 180 sqm — advertised ₦1,500,000.
+- 3-Bedroom Semi-Detached Bungalow — 350 sqm — advertised ₦3,300,000.
+- 4-Bedroom Fully Detached Bungalow Penthouse — 500 sqm — advertised ₦6,000,000.
+- 4/5-Bedroom Fully Detached Duplex with BQ — 600 sqm — advertised ₦7,000,000.
+- Flyer advertises a special discount for the first 25 plots. Confirm the offer's validity, price basis, building status, title and exact terms.
+
+**Implementation note:** This inventory contains 11 estate/development groups and 40 advertised property categories. It does not establish that 40 completed physical buildings are currently available. Treat each line as a flyer-derived draft category until the company confirms whether it represents a plot allocation, a building plan/package, a completed unit, a multi-unit development or another offering. Only the homepage preview exception in Section 6.6 applies before verification.
+
 // Only stats with verified === true render.
 
 export interface SiteConfig {
@@ -613,6 +820,7 @@ Server component reads `searchParams`, validates them with Zod (`propertySearchP
 | `purpose` | enum[] | `for-sale,for-rent,for-lease,investment` |
 | `tag` | enum[] | e.g. `luxury` |
 | `location` | string[] | Neighbourhood slugs, comma-separated; options derived from data |
+| `estate` | string | Estate/development slug; filters to listings belonging to that estate |
 | `minPrice` / `maxPrice` | int | NGN; if min > max they are swapped silently |
 | `bedrooms` | int | Minimum bedrooms (`1`–`6`, `6` means 6+). Applies to residential only; non-residential excluded **only when this filter is active** |
 | `bathrooms` | int | Minimum bathrooms, same rule |
@@ -692,6 +900,17 @@ Hover: image slow scale (≤1.04), underline on title, arrow nudge; disabled und
 - Listing: filter chips for status (All / Completed / Ongoing / Upcoming) and category; cards show image (3:2), title, location, status badge, summary. Filter state in the URL (`?status=`).
 - Detail: hero image, status, category, location, completion or expected date, description, specifications table, gallery + lightbox (reuse component), related properties (resolved from `relatedPropertyIds` via the properties accessor), CTA to inquire.
 - Illustrative/demo projects: `isDemo: true`, labelled "Illustrative concept" and never shown as completed company work in production. If no verified projects exist, show a considered "Our developments — details coming soon" state with a contact CTA.
+
+#### 8.4.1 Estate grouping on homepage and estate detail pages
+
+- Treat the 11 estate names in Section 6.7 as parent estate/development records, subject to content verification.
+- On the homepage, display each publishable estate as a named group with its location and its own child property cards. Do not show a single flat grid that loses the estate relationship.
+- The estate card/heading may link to `/projects/[estate-slug]`; each child property card MUST link to its own `/properties/[property-slug]`.
+- `/projects/[estate-slug]` is the estate/development overview page. It contains the estate intro, location, approved highlights, image gallery where supplied, and all publishable child listings.
+- `/properties/[property-slug]` is the individual listing detail page and remains the destination for "View Details".
+- If the existing `Project` type is reused for estate pages, preserve the separate `Estate` parent/child data relationship. Do not duplicate every property listing as a separate project.
+- Estate-specific listing links use `/properties?estate=[estate-slug]`. The filter must be parsed, validated and represented in active-filter chips just like other catalogue filters.
+- Do not publish any estate or listing whose verification/publication flags do not permit publication.
 
 ### 8.5 About — `/about`
 Company introduction, story, mission, vision, core values, approach, why customers choose the company, professional imagery, CTA. All text from `features/…/content` or `lib/content/about.ts`; unsupplied items are tagged with the placeholder component (visible "Content to be supplied" in dev) and recorded in Section 24. **Do not write a fabricated founding year, founder story, awards, or numbers.**
@@ -1084,6 +1303,11 @@ The project is complete only when ALL are true:
 - [ ] Global and mobile navigation work; active states correct; breadcrumbs correct
 
 **Properties**
+- [ ] Estates/developments render as parent groups with their own child property listings on the homepage
+- [ ] Each estate detail page shows its own overview and associated listings
+- [ ] Each child listing's View Details link opens that exact listing's unique `/properties/[slug]` page
+- [ ] Estate filter works in the catalogue and preserves the estate slug in the URL
+- [ ] Estate/property relationships pass integrity validation; unpublished or unverified records are not exposed
 - [ ] Catalogue renders structured listings from typed static data
 - [ ] Keyword search works by name, location and reference ID
 - [ ] Every filter works (type, purpose, location, min/max price, bedrooms, bathrooms, status, featured) and combinations behave per 8.2.1
@@ -1143,8 +1367,8 @@ Track every missing item here. Remove a line only when the company has supplied 
 | 10 | Approved selling points ("Why choose us") | Home, About | Pending |
 | 11 | Verified company statistics | Home stats | Pending |
 | 12 | Service descriptions, benefits and imagery (8 services) | Services page | Pending |
-| 13 | Real property listings: verified prices, photos, specs, locations, availability | Catalogue/detail | Pending |
-| 14 | Real projects with photos, status, dates | Projects | Pending |
+| 13 | Verify the 11 flyer-derived estates and 40 advertised property categories in Section 6.7: price basis, current price, availability, unit/plot size, building status, title/approval wording, payment terms, promo validity, images and exact address | Estate groups, catalogue/detail | Flyer inventory transcribed; company verification pending |
+| 14 | Approved estate/development descriptions, photos, highlights, development status and estate-to-listing relationships | Estate/project pages and homepage groups | Pending |
 | 15 | Team member details and photos | Team | Pending |
 | 16 | Approved testimonials (+ photo consent) | Testimonials | Pending |
 | 17 | FAQ answers approved by the company | FAQs | Pending |
@@ -1165,6 +1389,7 @@ Track every missing item here. Remove a line only when the company has supplied 
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-07 | Model estates/developments as parent records with multiple child property listings; each child listing has its own detail URL | Owner clarified that homepage content is grouped by estate/project, while each individual property listing opens its own details page |
 | 2026-12-06 | Include FAQs in primary navigation | Owner requested the header navigation match the supplied reference |
 | _fill in_ | Pagination via URL, not infinite scroll | Shareable, SEO-friendly, accessible |
 | _fill in_ | Property `attributes` split by type via discriminated union | Type-safe conditional rendering |
@@ -1172,7 +1397,7 @@ Track every missing item here. Remove a line only when the company has supplied 
 | 2026-12-06 | Use Cormorant Garamond for display headings and Inter for body/UI, both via `next/font` | Luxury editorial direction; limits the site to two font families |
 | 2026-12-06 | Install `motion` and import from `motion/react` | No motion package was present; required for the requested menu transitions |
 | 2026-12-06 | Use Embla React with Fade and Autoplay plugins; include a visible pause/play control and disable autoplay for reduced motion | Owner requested a fading hero carousel; accessibility requires motion control |
-| 2026-12-06 | Use GSAP (`gsap` + `@gsap/react`) only for the mobile menu toggle icon; Motion owns the full-screen menu panel and link transitions | User requested both libraries; each animates separate elements. Scope GSAP with `useGSAP`, no 3D in navigation |
+| 2026-12-06 | Initial GSAP use was limited to the mobile menu toggle icon; later homepage image reveals are isolated in an animation wrapper, while Motion owns tab state transitions | Keep each library scoped to distinct elements and respect reduced-motion preferences |
 | 2026-12-06 | GSAP 3.15.1 license checked at [gsap.com/standard-license](https://gsap.com/standard-license): Standard "No Charge" license permits commercial website/app use; visual animation-builder uses are restricted | Verified against the official license page, last modified 2025-05-30 |
 | 2026-12-06 | Use three explicitly illustrative SVG hero placeholders in `public/images/hero/` until approved real photography is supplied | Owner requested placeholder image names to replace later; avoids reusing the full-page mockup as a background |
 | 2026-12-06 | Keep the available full-page reference image unchanged and use it only as a visual reference | It contains embedded navigation, copy and controls and is not a clean hero photograph or logo |
@@ -1184,6 +1409,9 @@ Track every missing item here. Remove a line only when the company has supplied 
 | 2026-12-06 | Primary CTA fill = `orange-700 #B8530F` with white text; `#DE6C1F` for large text/accents | `#DE6C1F` with white is 3.35:1 (fails AA) |
 | 2026-12-06 | Keep brief colour tokens; expose logo orange `#F7700A` as decorative-only token | Logo orange is brighter than brief's |
 | 2026-12-06 | Show RC 8939520 in footer/contact (pending company confirmation) | Printed on supplied logo |
+| 2026-12-07 | Initial decision to keep the homepage estate tabs empty was superseded by the owner's explicit approval to show the flyer-derived previews described below | Owner requested the categories from 6.7; homepage cards remain labeled unverified and do not publish catalogue or detail records |
+| 2026-12-07 | Show all 40 Section 6.7 flyer categories as clearly labeled unverified homepage preview cards; use unique replaceable image paths with a visible fallback until photos are supplied | Owner explicitly authorized this homepage-only exception; catalogue/detail publication remains blocked pending verification |
+| 2026-12-07 | Build the homepage estate tab and card layout with Tailwind utilities; keep estate-specific CSS out of `app/globals.css` | Owner requested Tailwind-only section styling and the existing design tokens are available in Tailwind v4 |
 
 ---
 
@@ -1192,16 +1420,17 @@ Track every missing item here. Remove a line only when the company has supplied 
 | Check | Result | Date |
 |---|---|---|
 | Section 2 audit completed | Yes; findings and conflicts recorded above | 2026-12-06 |
-| Data integrity validator passes | Not applicable; no listing datasets added | 2026-12-06 |
-| `tsc --noEmit` | Passed | 2026-12-06 |
-| ESLint | Passed | 2026-12-06 |
-| `next build` | Passed | 2026-12-06 |
+| Homepage estate previews | 11 estate groups, 40 unique flyer listing IDs, 40 unique replaceable image paths; images pending | 2026-12-07 |
+| Data integrity validator passes | Pending; catalogue/property data layer not yet implemented | 2026-12-07 |
+| `tsc --noEmit` | Passed via `next build` TypeScript check | 2026-12-07 |
+| ESLint | Passed with one pre-existing warning in the WhatsApp button | 2026-12-07 |
+| `next build` | Passed | 2026-12-07 |
 | Lighthouse (home / catalogue / detail, mobile) | Not run | |
 | axe accessibility scan | Not run | |
 | Manual keyboard pass | Not completed | |
 | Manual responsive pass (widths in Section 10) | Partial visual check only; full breakpoint pass not run | 2026-12-06 |
-| Placeholder/demo audit (no fake data in production build) | Hero art visibly marked illustrative; no listing data added | 2026-12-06 |
+| Placeholder/demo audit | Hero art remains illustrative; flyer previews are labeled unverified; missing property images have a "Photo pending" fallback | 2026-12-07 |
 
 ---
 
-*End of AGENT.md. Last authored before repository inspection; update Section 2 and Section 25 as soon as the real project setup is known.*
+*End of AGENT.md. Update the repository audit, verification log, outstanding content register and decision log whenever implementation or approved company information changes.*
