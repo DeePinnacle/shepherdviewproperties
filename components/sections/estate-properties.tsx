@@ -204,7 +204,7 @@ export default function EstateProperties({ estates }: Readonly<EstatePropertiesP
           </p>
         </div>
 
-        <div
+        {/* <div
           className="mt-8 border-l-4 border-brand-orange bg-white/75 px-4 py-4 shadow-sm backdrop-blur-md sm:px-5"
           role="note"
         >
@@ -215,7 +215,7 @@ export default function EstateProperties({ estates }: Readonly<EstatePropertiesP
             Descriptions and figures are presented as supplied. Where the area
             or price basis was not specified, that is noted on the listing.
           </p>
-        </div>
+        </div> */}
 
         <MotionConfig reducedMotion="user">
           <div className="mt-6 grid items-start gap-5 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[17rem_minmax(0,1fr)]">
