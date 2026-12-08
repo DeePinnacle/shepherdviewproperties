@@ -1193,6 +1193,17 @@
     min-height: 1040px;
   }
 
+  .home-hero__carousel {
+    height: clamp(420px, 110vw, 560px);
+    bottom: auto;
+  }
+
+  .home-hero__shade {
+    background:
+      linear-gradient(90deg, rgb(2 17 42 / 52%) 0%, rgb(2 17 42 / 25%) 70%, rgb(2 17 42 / 10%) 100%),
+      linear-gradient(180deg, rgb(2 17 42 / 15%) 0%, transparent 25%, rgb(2 17 42 / 35%) 48%, var(--brand-navy) 100%);
+  }
+
   .home-hero__inner {
     width: calc(100% - 2rem);
     min-height: 0;
