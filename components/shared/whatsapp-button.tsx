@@ -1,4 +1,7 @@
+"use client";
+
 import { IoLogoWhatsapp } from "react-icons/io5";
+import { usePathname } from "next/navigation";
 import { site } from "@/lib/config/site";
 
 const greeting = `Hello, I would like to know more about ${site.shortName}.`;
@@ -11,6 +14,12 @@ const whatsappUrl = isConfigured
   : undefined;
 
 export default function WhatsAppButton() {
+  const pathname = usePathname();
+
+  if (pathname.startsWith("/properties/")) {
+    return null;
+  }
+
   if (!whatsappUrl) {
     return (
       <button

@@ -24,7 +24,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import SiteHeader from "@/components/layout/site-header";
 import PropertySearch from "@/components/sections/property-search";
 
 const heroImages = [
@@ -160,7 +159,6 @@ export default function HomeHero() {
         </div>
       </div>
       <div className="home-hero__shade" aria-hidden="true" />
-      <SiteHeader />
       {/* <p className="home-hero__placeholder-note">
         Illustrative imagery
       </p> */}

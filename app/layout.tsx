@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import WhatsAppButton from "@/components/shared/whatsapp-button";
+import SiteHeader from "@/components/layout/site-header";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-display",
@@ -37,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
     >
       <body className="min-h-full flex flex-col">
+        <SiteHeader />
         {children}
         <WhatsAppButton />
       </body>
