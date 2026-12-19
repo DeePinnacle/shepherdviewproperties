@@ -31,7 +31,7 @@ function EstateListingCard({
 }: Readonly<{ listing: EstatePropertyListing }>) {
   return (
     <motion.article
-      className="group overflow-hidden rounded-md border border-brand-navy/10 bg-white/90 shadow-sm backdrop-blur-sm transition-shadow duration-300 hover:shadow-xl"
+      className="group overflow-hidden rounded-md border border-brand-navy/10 bg-transparent shadow-[0_14px_24px_-10px_rgba(15,23,42,0.22)] backdrop-blur-sm transition-shadow duration-300 hover:shadow-[0_18px_32px_-10px_rgba(15,23,42,0.28)]"
       whileHover={{ y: -4 }}
       whileTap={{ scale: 0.99 }}
     >
@@ -287,7 +287,7 @@ export default function EstateProperties({ estates }: Readonly<EstatePropertiesP
                 <motion.div
                   animate={{ opacity: 1, y: 0 }}
                   aria-labelledby={`estate-tab-${selectedEstate.id}`}
-                  className="rounded-md border border-brand-navy/10 bg-white/85 p-4 shadow-lg shadow-brand-navy/5 backdrop-blur-md sm:p-6 lg:p-8"
+                  className="rounded-md border border-brand-navy/10 bg-[#fafafa] p-2 shadow-lg shadow-brand-navy/5 backdrop-blur-md sm:p-6 lg:p-8"
                   exit={{
                     opacity: shouldReduceMotion ? 1 : 0,
                     y: shouldReduceMotion ? 0 : 6,

@@ -626,6 +626,8 @@ The initial estate and listing dataset in Section 6.7 was transcribed from the o
 
 **Homepage-only owner authorization (2026-12-07):** The owner explicitly authorized all 40 Section 6.7 entries to appear in the homepage estate tabs as flyer-derived preview cards. Every card MUST prominently say "Unverified flyer information." Describe prices as amounts shown on the flyer and areas as figures shown with their basis unconfirmed. This exception does not publish records to the property catalogue or detail routes, establish availability, confirm price basis, imply a completed building, or verify legal/title claims. Keep those restrictions in force everywhere else.
 
+**Estate-filtered route authorization (2026-12-18):** The owner approved estate cards linking to `/properties?estate=[estate-slug]` and requested that this route show only listings associated with the selected estate. This filtered route may show the matching flyer-derived listing categories, but every card and the results page MUST clearly identify the information as "Unverified flyer information"; amounts must remain labeled as shown in the source and areas as figures shown with their basis unconfirmed. This approval does not authorize an unfiltered catalogue of these draft records: `/properties` without a valid estate slug shows estate choices, not all listing records. Availability, price basis, exact specifications, construction status, title claims, and terms remain unconfirmed.
+
 - Until approved photographs are supplied, cards may use distinct, replaceable local image paths. Missing image files MUST show a visible "Photo pending" fallback rather than a broken image; do not use unrelated stock images or represent the fallback as actual property photography.
 
 - Store flyer prices as `advertisedPrice`/draft source data until the company confirms what the price purchases. Do not assume that a flyer price is the price of a completed house.
@@ -768,6 +770,8 @@ Order: **Home · Properties · Projects · About Us · Services · Our Team · T
 ### 7.4 Footer
 Logo (original, on a white plate), tagline (live text), Quick Links, Property Categories (Residential / Commercial / Land / Luxury → pre-filtered `/properties` URLs), Contact (phone, email, WhatsApp), Office location, Social links, Copyright (`© {currentYear} Shepherd View Properties Nig. Ltd.`; year computed at build time) and the CAC registration line **RC 8939520** (see 20.10). Navy background, ivory text. Placeholder-aware (7.5).
 
+Until property-category filters and official contact/social details are available, link only to working routes and the configured WhatsApp number; do not emit category links that the destination does not handle. Unknown phone, email, street-address and social details may appear as "To be confirmed" in development, but are omitted in production. The shared footer uses the confirmed Abuja/FCT region and stays in the root layout.
+
 ### 7.5 Floating WhatsApp button
 - Fixed bottom-right (`bottom: max(16px, env(safe-area-inset-bottom))`), 48–56px, subtle, with `aria-label="Chat with Shepherd View Properties on WhatsApp"`.
 - Opens `https://wa.me/<digits>?text=<encoded>` in a new tab (`rel="noopener noreferrer"`) using the configured number and a generic greeting template.
@@ -802,7 +806,7 @@ Sections, in order:
 11. **Testimonials** — approved (`approved: true`, non-demo in prod) quotes; carousel or editorial quote layout; link to `/testimonials`. Hidden if none.
 12. **Meet the team** — 3–4 `featured` members; link to `/team`. Hidden if none.
 13. **FAQs** — 5–6 top FAQs in accordion; link to `/faqs`.
-14. **Final CTA** — navy panel; three actions: Explore Properties (`/properties`), Schedule a Physical Inspection (opens inspection inquiry), Contact the Company (`/contact`). Emphasise visiting the office.
+14. **Final CTA** — navy panel; three actions: Explore Properties (`/properties`), Browse all Estates (`/#explore-estates`), and discuss a physical inspection via the configured WhatsApp contact. Do not imply an inspection is scheduled. Replace the WhatsApp action with a direct inquiry flow when a contact/inspection route is available.
 15. **Footer** (7.4).
 
 **Hide-if-empty rule:** sections 8, 10, 11, 12 render nothing on the home page when they have no publishable content; this is not a defect.
@@ -1412,6 +1416,10 @@ Track every missing item here. Remove a line only when the company has supplied 
 | 2026-12-07 | Initial decision to keep the homepage estate tabs empty was superseded by the owner's explicit approval to show the flyer-derived previews described below | Owner requested the categories from 6.7; homepage cards remain labeled unverified and do not publish catalogue or detail records |
 | 2026-12-07 | Show all 40 Section 6.7 flyer categories as clearly labeled unverified homepage preview cards; use unique replaceable image paths with a visible fallback until photos are supplied | Owner explicitly authorized this homepage-only exception; catalogue/detail publication remains blocked pending verification |
 | 2026-12-07 | Build the homepage estate tab and card layout with Tailwind utilities; keep estate-specific CSS out of `app/globals.css` | Owner requested Tailwind-only section styling and the existing design tokens are available in Tailwind v4 |
+| 2026-12-18 | Add an Embla carousel of all 11 estates with each estate's name, supplied location, and one associated listing image; cards link to `/properties?estate=[estate-slug]` | Owner requested an estates-only homepage carousel, not listing cards, with a filtered destination |
+| 2026-12-18 | Allow the estate-filtered `/properties?estate=[estate-slug]` route to display only that estate's flyer-derived listings with prominent unverified disclosures; show an estate chooser when no valid estate is selected | Owner approved this extension to the earlier homepage-only flyer preview rule; no unfiltered catalogue is authorized |
+| 2026-12-18 | Use `/properties`, `/#explore-estates`, and a prefilled WhatsApp inspection inquiry for the homepage CTA | No contact or inspection inquiry route exists yet; the message requests next steps and does not claim an inspection is booked |
+| 2026-12-19 | Render one responsive site footer from the root layout; keep unconfirmed contact/social details development-only and link only supported destinations | Consistent site shell without invented information or dead category links; cache the footer year for static rendering |
 
 ---
 
@@ -1421,6 +1429,10 @@ Track every missing item here. Remove a line only when the company has supplied 
 |---|---|---|
 | Section 2 audit completed | Yes; findings and conflicts recorded above | 2026-12-06 |
 | Homepage estate previews | 11 estate groups, 40 unique flyer listing IDs, 40 unique replaceable image paths; images pending | 2026-12-07 |
+| Explore estates carousel and filtered route | Passed; homepage renders all 11 estate cards; `/properties?estate=city-view-residence` returns only that estate's listings; invalid or absent estate shows estate chooser | 2026-12-18 |
+| Targeted ESLint and `next build` for estate carousel/filter | Passed | 2026-12-18 |
+| Homepage CTA | Passed; targeted ESLint, production build/TypeScript check, and `git diff --check` | 2026-12-18 |
+| Shared footer and root-layout integration | Passed; targeted ESLint, production build/TypeScript check, and `git diff --check` | 2026-12-19 |
 | Data integrity validator passes | Pending; catalogue/property data layer not yet implemented | 2026-12-07 |
 | `tsc --noEmit` | Passed via `next build` TypeScript check | 2026-12-07 |
 | ESLint | Passed with one pre-existing warning in the WhatsApp button | 2026-12-07 |

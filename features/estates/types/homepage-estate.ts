@@ -26,3 +26,10 @@ export interface EstateWithListings {
   isPublished: true;
   verificationStatus: "verified";
 }
+
+export interface HomepageEstateCard {
+  id: string;
+  name: string;
+  locationShown: string;
+  imageSrc: string;
+}

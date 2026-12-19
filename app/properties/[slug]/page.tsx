@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import PropertyDetailGallery from "@/components/animation/property-detail-gallery";
 import PropertyDetailReveal from "@/components/animation/property-detail-reveal";
 import EstateListingFilter from "@/components/sections/estate-listing-filter";
+import EstatePageHero from "@/components/sections/estate-page-hero";
 import {
   getEstatePropertyBySlug,
   getEstatePropertySlugs,
@@ -15,12 +16,6 @@ import { site } from "@/lib/config/site";
 interface EstatePropertyPageProps {
   params: Promise<{ slug: string }>;
 }
-
-const formatFlyerAmount = new Intl.NumberFormat("en-NG", {
-  style: "currency",
-  currency: "NGN",
-  maximumFractionDigits: 0,
-});
 
 export async function generateStaticParams() {
   const slugs = await getEstatePropertySlugs();
@@ -110,84 +105,17 @@ async function EstatePropertyContent({
 
   return (
     <main className="relative isolate min-h-screen bg-white">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[29rem] bg-brand-navy sm:h-[36rem] lg:h-[31rem]"
+      <EstatePageHero
+        estateName={estate.name}
+        estateSlug={estate.id}
+        imageAlt={`Illustrative property image for ${listing.title}; not verified as a completed property.`}
+        imageSrc={listing.imageSrc}
+        listingTitle={listing.title}
+        location={estate.locationShown}
+        priceOptions={listing.priceOptions}
+        title={listing.title}
       />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-        <section
-          aria-labelledby="property-title"
-          className="pt-7 text-white sm:pt-10"
-        >
-          <nav aria-label="Breadcrumb">
-            <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-white/65 sm:text-sm">
-              <li>
-                <Link className="transition-colors hover:text-white" href="/">
-                  Home
-                </Link>
-              </li>
-              <li aria-hidden="true">/</li>
-              <li>
-                <Link
-                  className="transition-colors hover:text-white"
-                  href="/#estate-showcase-title"
-                >
-                  Estates
-                </Link>
-              </li>
-              <li aria-hidden="true">/</li>
-              <li aria-current="page" className="text-white">
-                {listing.title}
-              </li>
-            </ol>
-          </nav>
-
-          <div className="mt-7 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-orange-logo">
-                {estate.name}
-              </p>
-              <h1
-                className="mt-2 max-w-4xl border-l-4 border-brand-orange pl-4 font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl"
-                id="property-title"
-              >
-                {listing.title}
-              </h1>
-              <p className="mt-4 flex items-start gap-2 text-sm leading-relaxed text-white/80 sm:text-base">
-                <MapPin
-                  aria-hidden="true"
-                  className="mt-0.5 shrink-0 text-brand-orange-logo"
-                  size={17}
-                />
-                <span>{estate.locationShown}</span>
-              </p>
-              <p className="mt-4 inline-flex min-h-7 items-center bg-brand-orange px-3 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-white sm:text-xs">
-                Unverified flyer information
-              </p>
-            </div>
-
-            <div className="lg:min-w-64 lg:pb-1 lg:text-right">
-              <p className="text-xs font-semibold uppercase tracking-wide text-white/65">
-                Amounts shown in source
-              </p>
-              <ul className="mt-2 space-y-1">
-                {listing.priceOptions.map((option) => (
-                  <li
-                    className="flex items-baseline justify-between gap-4 lg:justify-end"
-                    key={option.label}
-                  >
-                    <span className="text-xs text-white/70 lg:hidden">
-                      {option.label}
-                    </span>
-                    <span className="font-heading text-2xl font-semibold tabular-nums sm:text-3xl">
-                      {formatFlyerAmount.format(option.amount)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="relative z-10 mt-8 grid gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(18rem,0.75fr)] lg:gap-5">
           <div className="overflow-hidden border border-white/15 bg-white shadow-xl shadow-black/20">
             <PropertyDetailGallery
@@ -230,7 +158,7 @@ async function EstatePropertyContent({
             )}
             <Link
               className="mt-3 inline-flex min-h-11 items-center justify-center border border-brand-navy/20 px-4 py-2 text-sm font-semibold text-brand-navy transition-colors hover:border-brand-navy hover:bg-brand-navy/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
-              href="/#estate-showcase-title"
+              href={`/properties?estate=${encodeURIComponent(estate.id)}`}
             >
               Browse estate listings
             </Link>

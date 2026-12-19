@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AboutExperience from "@/components/sections/about-experience";
+import MissionVision from "@/components/sections/mission-vision";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -15,6 +16,7 @@ export default function AboutPage() {
       </a>
       <main id="about-main">
         <AboutExperience />
+        <MissionVision />
       </main>
     </>
   );

@@ -8,7 +8,7 @@ import CountUp from "@/components/animation/count-up";
 import { gsap, useGSAP } from "@/lib/animation/gsap";
 import { aboutContent } from "@/lib/content/about";
 
-const pendingSections = ["Our story", "Our mission", "Our vision", "Our values"];
+const pendingSections = ["Our story", "Our values"];
 
 export default function AboutExperience({
   headingLevel = "h1",

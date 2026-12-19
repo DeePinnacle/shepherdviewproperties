@@ -30,3 +30,13 @@ export const aboutContent: AboutContent = {
   },
   statistics: [],
 };
+
+export const missionVisionContent = {
+  eyebrow: "OUR PURPOSE",
+  heading: "Our mission & vision",
+  placeholder: "Content to be supplied",
+  items: [
+    { id: "mission", title: "Our mission", description: null },
+    { id: "vision", title: "Our vision", description: null },
+  ],
+} as const;
