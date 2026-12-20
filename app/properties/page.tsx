@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, MapPin } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Suspense } from "react";
 import EstateListingPhoto from "@/components/animation/estate-listing-photo";
+import EstateChoiceCard from "@/components/sections/estate-choice-card";
 import EstatePageHero from "@/components/sections/estate-page-hero";
-import {
-  getHomepageEstates,
-} from "@/features/estates/data/estate-accessors";
+import { getHomepageEstates } from "@/features/estates/data/estate-accessors";
 import type { EstateWithListings } from "@/features/estates/types/homepage-estate";
 
 export const metadata: Metadata = {
@@ -27,63 +26,115 @@ function EstateChoices({
   invalidEstate: boolean;
 }>) {
   return (
-    <section
-      aria-labelledby="estate-choices-title"
-      className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16"
-    >
-      {invalidEstate && (
-        <p
-          className="mb-6 border-l-4 border-brand-orange bg-brand-ivory px-4 py-3 text-sm text-brand-navy"
-          role="status"
-        >
-          We couldn&apos;t find that estate. Choose one below to view its
-          associated property information.
-        </p>
-      )}
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-orange">
-        Properties
-      </p>
-      <h1
-        className="mt-2 font-heading text-4xl font-semibold text-brand-navy sm:text-5xl"
-        id="estate-choices-title"
+    <>
+      <section
+        aria-labelledby="estate-choices-title"
+        className="relative isolate overflow-hidden bg-brand-navy text-white"
       >
-        Browse by estate
-      </h1>
-      <p className="mt-4 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base sm:leading-7">
-        Select an estate to view the flyer-listed property categories
-        associated with it. Listing details and amounts have not been verified.
-      </p>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute -right-36 -top-44 h-[32rem] w-[32rem] rounded-full border border-white/10" />
+          <div className="absolute -right-20 -top-28 h-[25rem] w-[25rem] rounded-full border border-white/10" />
+          <div className="absolute -bottom-48 left-1/3 h-80 w-80 rounded-full bg-brand-orange/15 blur-3xl" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_75%_35%,rgba(255,255,255,0.09),transparent_38%)]" />
+        </div>
 
-      <ul className="mt-8 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-        {estates.map((estate) => (
-          <li key={estate.id}>
-            <Link
-              className="group flex min-h-24 items-center justify-between gap-4 border border-brand-navy/10 bg-brand-ivory px-5 py-4 transition-colors hover:border-brand-orange/50 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-orange"
-              href={`/properties?estate=${encodeURIComponent(estate.id)}`}
-            >
-              <span>
-                <span className="block font-semibold text-brand-navy">
-                  {estate.name}
-                </span>
-                <span className="mt-1 flex items-start gap-1.5 text-xs leading-5 text-muted-foreground">
-                  <MapPin
-                    aria-hidden="true"
-                    className="mt-0.5 shrink-0"
-                    size={14}
-                  />
-                  {estate.locationShown}
-                </span>
+        <div className="relative mx-auto max-w-[90rem] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+          <nav aria-label="Breadcrumb">
+            <ol className="flex items-center gap-2 text-sm text-white/70">
+              <li>
+                <Link
+                  className="transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-orange"
+                  href="/"
+                >
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden="true" className="text-white/40">
+                /
+              </li>
+              <li aria-current="page" className="font-semibold text-white">
+                Properties
+              </li>
+            </ol>
+          </nav>
+
+          <div className="mt-10 grid gap-8 md:grid-cols-[minmax(0,1fr)_auto] md:items-end lg:mt-14">
+            <div className="max-w-3xl">
+              <p className="mb-4 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-white/80 sm:text-sm">
+                <span
+                  aria-hidden="true"
+                  className="h-px w-9 bg-brand-orange-logo"
+                />
+                Find your place in Abuja
+              </p>
+              <h1
+                className="font-heading text-5xl font-semibold leading-[0.98] tracking-[-0.035em] text-white sm:text-6xl lg:text-7xl"
+                id="estate-choices-title"
+              >
+                Browse by estate
+              </h1>
+              <p className="mt-5 max-w-2xl text-base leading-7 text-white/80 sm:text-lg sm:leading-8">
+                Explore the estate groups and the flyer-listed property
+                categories associated with each location.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-5 border-t border-white/20 pt-6 md:border-l md:border-t-0 md:pb-1 md:pl-8 md:pt-0">
+              <span className="font-heading text-6xl font-semibold leading-none tabular-nums text-white sm:text-7xl">
+                {String(estates.length).padStart(2, "0")}
               </span>
-              <ArrowUpRight
-                aria-hidden="true"
-                className="shrink-0 text-brand-orange transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                size={19}
-              />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+              <span className="max-w-32 text-xs font-semibold uppercase leading-5 tracking-[0.16em] text-white/75">
+                estate groups in this collection
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="estate-collection-title"
+        className="bg-brand-ivory/60 px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20"
+      >
+        <div className="mx-auto max-w-[90rem]">
+          {invalidEstate && (
+            <p
+              className="mb-8 border-l-4 border-brand-orange bg-white px-4 py-4 text-sm leading-6 text-brand-navy shadow-sm sm:px-5"
+              role="status"
+            >
+              We couldn&apos;t find that estate. Choose one below to view its
+              associated property information.
+            </p>
+          )}
+
+          <div className="mb-8 flex flex-col gap-5 border-b border-brand-navy/15 pb-6 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand-orange">
+                Explore the collection
+              </p>
+              <h2
+                className="mt-2 font-heading text-3xl font-semibold tracking-[-0.02em] text-brand-navy sm:text-4xl"
+                id="estate-collection-title"
+              >
+                A closer look at each estate
+              </h2>
+            </div>
+            <p className="max-w-xl text-sm leading-6 text-muted-foreground sm:text-right">
+              Choose a location to see its associated property categories.
+              Images are illustrative; listing details and amounts are
+              unverified.
+            </p>
+          </div>
+
+          <ul className="grid list-none gap-5 p-0 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
+            {estates.map((estate, index) => (
+              <li key={estate.id}>
+                <EstateChoiceCard estate={estate} index={index} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </>
   );
 }
 

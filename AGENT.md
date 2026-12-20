@@ -815,6 +815,8 @@ Sections, in order:
 
 Server component reads `searchParams`, validates them with Zod (`propertySearchParamsSchema`, tolerant: invalid values are dropped, never throw), filters/sorts/paginates on the server for the initial render, and passes the result to the client filter UI. The URL is the single source of truth for filter state.
 
+When no valid estate is selected, `/properties` shows a visual estate chooser instead of an unfiltered listing grid. Each estate card uses a representative flyer-listed property image, labels it as illustrative, and links to that estate's filtered results; keep the accompanying unverified-information disclosure visible.
+
 #### 8.2.1 Filter model & URL contract
 
 | Param | Type | Values / notes |
@@ -1421,6 +1423,7 @@ Track every missing item here. Remove a line only when the company has supplied 
 | 2026-12-07 | Build the homepage estate tab and card layout with Tailwind utilities; keep estate-specific CSS out of `app/globals.css` | Owner requested Tailwind-only section styling and the existing design tokens are available in Tailwind v4 |
 | 2026-12-18 | Add an Embla carousel of all 11 estates with each estate's name, supplied location, and one associated listing image; cards link to `/properties?estate=[estate-slug]` | Owner requested an estates-only homepage carousel, not listing cards, with a filtered destination |
 | 2026-12-18 | Allow the estate-filtered `/properties?estate=[estate-slug]` route to display only that estate's flyer-derived listings with prominent unverified disclosures; show an estate chooser when no valid estate is selected | Owner approved this extension to the earlier homepage-only flyer preview rule; no unfiltered catalogue is authorized |
+| 2026-12-19 | Redesign the `/properties` estate chooser as an image-led editorial grid, using each estate's first associated flyer image and labeling it illustrative | Owner requested a more distinctive browse-by-estate page with a picture on every card; flyer images are not verified estate photography |
 | 2026-12-18 | Use `/properties`, `/#explore-estates`, and a prefilled WhatsApp inspection inquiry for the homepage CTA | No contact or inspection inquiry route exists yet; the message requests next steps and does not claim an inspection is booked |
 | 2026-12-19 | Render one responsive site footer from the root layout; keep unconfirmed contact/social details development-only and link only supported destinations | Consistent site shell without invented information or dead category links; cache the footer year for static rendering |
 | 2026-12-19 | Build the homepage portfolio showcase from available estate cards, use `/project.jpg` as a full-section background, and use the owner-selected detached bungalow photo for its featured card | No verified project records or project statuses exist; preserve the supplied layout without inventing completed developments |
@@ -1446,6 +1449,7 @@ Track every missing item here. Remove a line only when the company has supplied 
 | Contact hero page | Passed; targeted ESLint, production build/TypeScript check, visual desktop/mobile check, investment inquiry handoff and no horizontal overflow at 375px; WhatsApp float hides over the form | 2026-12-19 |
 | Contact map | Passed; React Leaflet rendered OSM tiles and attribution, no unconfirmed office marker; no horizontal overflow at 375px | 2026-12-19 |
 | Estate listing location maps | Passed targeted ESLint, production build/TypeScript check, and `git diff --check`; browser preview was not run | 2026-12-19 |
+| Browse-by-estate page redesign | Passed targeted ESLint, Webpack production build/TypeScript check, and `git diff --check`; Turbopack build hit a memory-allocation crash, so Webpack was used for the successful build; browser preview was not run | 2026-12-19 |
 | Data integrity validator passes | Pending; catalogue/property data layer not yet implemented | 2026-12-07 |
 | `tsc --noEmit` | Passed via `next build` TypeScript check | 2026-12-07 |
 | ESLint | Passed with one pre-existing warning in the WhatsApp button | 2026-12-07 |
