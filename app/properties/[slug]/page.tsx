@@ -7,10 +7,12 @@ import PropertyDetailGallery from "@/components/animation/property-detail-galler
 import PropertyDetailReveal from "@/components/animation/property-detail-reveal";
 import EstateListingFilter from "@/components/sections/estate-listing-filter";
 import EstatePageHero from "@/components/sections/estate-page-hero";
+import ListingLocationMap from "@/components/sections/listing-location-map";
 import {
   getEstatePropertyBySlug,
   getEstatePropertySlugs,
 } from "@/features/estates/data/estate-accessors";
+import { getEstateMapLocation } from "@/features/estates/data/estate-map-locations";
 import { site } from "@/lib/config/site";
 
 interface EstatePropertyPageProps {
@@ -93,6 +95,7 @@ async function EstatePropertyContent({
   }
 
   const { estate, listing } = result;
+  const estateMapLocation = getEstateMapLocation(estate.id);
   const otherListings = estate.listings.filter(
     (estateListing) => estateListing.id !== listing.id,
   );
@@ -334,7 +337,8 @@ async function EstatePropertyContent({
               <span>{estate.locationShown}</span>
             </p>
             <p className="mt-4 border-t border-brand-navy/10 pt-3 text-xs leading-relaxed text-muted-foreground">
-              Location is shown as provided; no map location has been verified.
+              The exact property coordinates have not been verified. See the
+              approximate area map below.
             </p>
           </aside>
 
@@ -352,6 +356,14 @@ async function EstatePropertyContent({
           </div>
         </div>
       </PropertyDetailReveal>
+
+      <ListingLocationMap
+        center={estateMapLocation.center}
+        estateName={estate.name}
+        hasApproximateArea={estateMapLocation.hasApproximateArea}
+        locationShown={estate.locationShown}
+        zoom={estateMapLocation.zoom}
+      />
 
       <EstateListingFilter
         estateId={estate.id}

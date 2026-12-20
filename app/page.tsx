@@ -11,6 +11,7 @@ import {
   getHomepageEstates,
 } from "@/features/estates/data/estate-accessors";
 import { getFeaturedTeamMembers } from "@/features/team/data/team-accessors";
+import ProjectPortfolio from "@/components/sections/project-portfolio";
 
 export default async function Home() {
   const [estates, estateCards, teamMembers] = await Promise.all([
@@ -28,6 +29,7 @@ export default async function Home() {
         <HomeHero />
         <ExploreEstates estates={estateCards} />
         <EstateProperties estates={estates} />
+        <ProjectPortfolio estates={estateCards} />
         <AboutExperience headingLevel="h2" />
         <MissionVision />
         <WhyChooseUs />

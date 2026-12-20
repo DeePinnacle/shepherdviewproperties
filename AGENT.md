@@ -776,7 +776,7 @@ Until property-category filters and official contact/social details are availabl
 - Fixed bottom-right (`bottom: max(16px, env(safe-area-inset-bottom))`), 48–56px, subtle, with `aria-label="Chat with Shepherd View Properties on WhatsApp"`.
 - Opens `https://wa.me/<digits>?text=<encoded>` in a new tab (`rel="noopener noreferrer"`) using the configured number and a generic greeting template.
 - On property detail pages, the generic button is replaced/augmented by the property-specific inquiry (avoid two competing WhatsApp CTAs overlapping the mobile sticky action bar — see 8.3).
-- Hidden on `/contact`? No: keep, but ensure it never overlaps form submit buttons or lightbox (hide while lightbox/mobile nav is open).
+- Hidden on `/contact`? No: keep, but hide it while the contact form card is in view so it cannot cover form controls; it also stays hidden while a lightbox/mobile nav is open.
 - Disabled/hidden if the number is a placeholder (see 6.4).
 
 ### 7.6 Breadcrumbs
@@ -800,7 +800,7 @@ Sections, in order:
 5. **Browse by category** — four editorial image tiles: Residential (`?type=residential`), Commercial (`?type=commercial`), Land & Plots (`?type=land`), Luxury (`?tag=luxury`). Use an asymmetric grid, not four identical squares. Counts shown only if computed from data.
 6. **About the company** — short intro, mission, vision, values summary, CTA → `/about`. Copy from approved content; placeholders flagged otherwise. No invented history or achievements.
 7. **Why choose Shepherd View Properties** — 4–5 selling points on professional guidance, property discovery, customer relationships, investment opportunities, property management expertise. No unverified certifications, guarantees, or statistics.
-8. **Featured developments** — 2–3 projects (`featured`) with photo, location, status badge, summary; link to `/projects/[slug]`. Hide the section if no verified (non-demo in production) projects exist.
+8. **Featured developments / portfolio** — verified projects follow Section 8.4. For the owner-requested homepage portfolio showcase, estate records from the existing homepage accessor may be used in the supplied one-featured-plus-four-card layout. These remain estate/property previews, not verified project records: label flyer information as unverified, do not claim completed/ongoing status, and link each card to its matching filtered property route. Use `/listings/2-Bedroom-Fully-Detached-Bungalow.jpg` for the featured image with a visible fallback; other estate listing images remain labeled illustrative. Use `/project.jpg` as the full-section decorative background with a light brand-colored overlay to retain text contrast.
 9. **Services overview** — compact list/grid of the eight services with icon (Lucide, line style, restrained), title, one-liner, link to `/services#<slug>`.
 10. **Company statistics** — configurable counters from `CompanyStat[]`, **only `verified: true`**. Section hidden if none. Count-up animation optional and reduced-motion aware.
 11. **Testimonials** — approved (`approved: true`, non-demo in prod) quotes; carousel or editorial quote layout; link to `/testimonials`. Hidden if none.
@@ -882,11 +882,12 @@ Hover: image slow scale (≤1.04), underline on title, arrow nudge; disabled und
   6. **Amenities & features** (icon grid from `amenities[]`, configurable; hide if empty)
   7. **Floor plans** (hide if none): thumbnails → enlarged view in Dialog with zoom (CSS scale/pan; keyboard accessible)
   8. **Video walkthrough** (hide if none): privacy-friendly embed (`youtube-nocookie`), click-to-load facade with poster to protect LCP, accessible title
-  9. **Location**: address, neighbourhood, city, state; "Open in Google Maps" link using `mapUrl`; embedded map only if a supplied `mapEmbedUrl`/coordinates exist. If neither exists, show the textual address only. **Never invent coordinates.**
-  10. **Nearby facilities** (hide if none): grouped by category with icons and supplied distances
-  11. **Brochure download** (hide if no `brochure`): `<a href download>` with file name and size; MUST NOT render a disabled/broken button when absent
-  12. **Inquiry section** (only when `availability` allows — see below): WhatsApp (property-prefilled), Call, **Request Physical Inspection** (opens inquiry form with type=inspection, property fields prefilled), general inquiry form
-  13. **Similar properties**: up to 3–4; same `type` first, then same `purpose`, then same neighbourhood/city; exclude self and (by default) sold/rented; fall back gracefully; hide if none
+  9. **Location**: address, neighbourhood, city, state and a link to the supplied map URL if present. Never invent or imply exact property coordinates.
+  10. **Estate listing area map** — for the owner-requested flyer-derived property details, place a large React Leaflet/OpenStreetMap map after the property details and before the estate's other listing cards. Use the estate's supplied `locationShown`; static OSM administrative-area matches may show an explicitly approximate district marker, never an exact property pin. If no reliable district match exists, show the broad Abuja map without a marker and provide an OpenStreetMap location-search link. Preserve tile attribution; do not geocode on every page view.
+  11. **Nearby facilities** (hide if none): grouped by category with icons and supplied distances
+  12. **Brochure download** (hide if no `brochure`): `<a href download>` with file name and size; MUST NOT render a disabled/broken button when absent
+  13. **Inquiry section** (only when `availability` allows — see below): WhatsApp (property-prefilled), Call, **Request Physical Inspection** (opens inquiry form with type=inspection, property fields prefilled), general inquiry form
+  14. **Similar properties**: up to 3–4; same `type` first, then same `purpose`, then same neighbourhood/city; exclude self and (by default) sold/rented; fall back gracefully; hide if none
 - **Mobile**: sticky bottom action bar (Call · WhatsApp · Inspect) shown only for inquirable statuses; floating global WhatsApp is suppressed on this page to avoid duplication.
 - **Inquiry availability matrix:**
 
@@ -953,7 +954,7 @@ Cards with name, optional approved photo, quote, related service/property (linke
 - Emit `FAQPage` JSON-LD only for approved, non-demo FAQs.
 
 ### 8.10 Contact — `/contact`
-Logo, office address, phone numbers, WhatsApp, email, operating hours, social links, Google Maps location (link or supplied embed), contact form (general inquiry type default; selector for the five types). Layout: two-column on desktop (details + map | form), stacked on mobile with the form first. Placeholders handled per 6.4 — no fake numbers or addresses.
+Use the owner-supplied "Modern Real Estate Contact Hero" image as the visual direction: full-width illustrative property photograph with a soft light overlay; contact introduction and configured contact details on the left; message form in a clean white card on the right. Stack the form first on mobile. Show office address, phones, email, WhatsApp, hours, socials, and Maps only when configured; development placeholders are labelled "to be confirmed" and never become fake actions. Current contact page artwork uses `/hero-image-3.png`, identified as illustrative. The form supports all five inquiry types, validates locally, and prepares a WhatsApp message; it MUST NOT imply submission/storage or inspection booking. Below the hero, use React Leaflet and OpenStreetMap tiles to display the city-level Abuja region only; do not place a company pin or imply an exact office location until verified address/coordinates are supplied. Include visible OpenStreetMap attribution and disable scroll-wheel zoom so page scrolling remains usable. No backend/server action.
 
 ---
 
@@ -1386,6 +1387,8 @@ Track every missing item here. Remove a line only when the company has supplied 
 | 25 | Confirmation that RC 8939520 should be shown publicly (printed on the logo) | Footer, Contact | Pending confirmation |
 | 26 | Confirmation of tagline styling: logo shows "…Where Dreams Find a Home" (leading ellipsis); brief uses "Where Dreams Find a Home". Live text uses the brief's version unless told otherwise | Hero, footer, metadata | Pending |
 | 27 | Real hero photography (2–3 approved architectural/property images); temporary hero art is illustrative and must be replaced before representing actual listings | Home hero carousel | Pending; use clearly identified placeholders |
+| 28 | Approved project imagery and status details beyond the owner-selected featured bungalow photo | Homepage portfolio section | Pending; keep estate flyer details unverified |
+| 29 | Approved contact hero photograph, exact office address/map pin, phone, email, hours, and social links | Contact page | Hero art is illustrative; city-level Abuja map, WhatsApp, and Abuja/FCT region are configured |
 
 ---
 
@@ -1420,6 +1423,11 @@ Track every missing item here. Remove a line only when the company has supplied 
 | 2026-12-18 | Allow the estate-filtered `/properties?estate=[estate-slug]` route to display only that estate's flyer-derived listings with prominent unverified disclosures; show an estate chooser when no valid estate is selected | Owner approved this extension to the earlier homepage-only flyer preview rule; no unfiltered catalogue is authorized |
 | 2026-12-18 | Use `/properties`, `/#explore-estates`, and a prefilled WhatsApp inspection inquiry for the homepage CTA | No contact or inspection inquiry route exists yet; the message requests next steps and does not claim an inspection is booked |
 | 2026-12-19 | Render one responsive site footer from the root layout; keep unconfirmed contact/social details development-only and link only supported destinations | Consistent site shell without invented information or dead category links; cache the footer year for static rendering |
+| 2026-12-19 | Build the homepage portfolio showcase from available estate cards, use `/project.jpg` as a full-section background, and use the owner-selected detached bungalow photo for its featured card | No verified project records or project statuses exist; preserve the supplied layout without inventing completed developments |
+| 2026-12-19 | Build `/contact` to follow the owner-supplied contact hero reference; use only configured contact actions and an illustrative existing property image; prepare inquiries for WhatsApp without a fake submit | The reference specifies a left-side contact hero and right-side message card; office phone, email, hours, and street address remain unconfirmed |
+| 2026-12-19 | Add a React Leaflet map centered on the OpenStreetMap city-level Abuja result, without an office marker, until the exact office location is confirmed | Gives the contact page geographic context without presenting an unverified office location as fact |
+| 2026-12-19 | Add `react-leaflet`, `leaflet`, and `@types/leaflet` for the owner-requested interactive contact map | No map library was installed; Leaflet's OSM tile layer is the requested map UI, with attribution |
+| 2026-12-19 | Show an approximate locality map on each estate listing detail page, using static OpenStreetMap district results only where they are reliable; otherwise show the broader Abuja region without a marker | The owner requested location maps; flyer-derived locations do not identify exact plot/property coordinates, so map markers must not imply a verified property site |
 
 ---
 
@@ -1433,6 +1441,11 @@ Track every missing item here. Remove a line only when the company has supplied 
 | Targeted ESLint and `next build` for estate carousel/filter | Passed | 2026-12-18 |
 | Homepage CTA | Passed; targeted ESLint, production build/TypeScript check, and `git diff --check` | 2026-12-18 |
 | Shared footer and root-layout integration | Passed; targeted ESLint, production build/TypeScript check, and `git diff --check` | 2026-12-19 |
+| Homepage portfolio section | Passed; targeted ESLint, production build/TypeScript check, and diff check; featured bungalow image is available | 2026-12-19 |
+| Homepage portfolio background image | Passed; targeted ESLint and `git diff --check` | 2026-12-19 |
+| Contact hero page | Passed; targeted ESLint, production build/TypeScript check, visual desktop/mobile check, investment inquiry handoff and no horizontal overflow at 375px; WhatsApp float hides over the form | 2026-12-19 |
+| Contact map | Passed; React Leaflet rendered OSM tiles and attribution, no unconfirmed office marker; no horizontal overflow at 375px | 2026-12-19 |
+| Estate listing location maps | Passed targeted ESLint, production build/TypeScript check, and `git diff --check`; browser preview was not run | 2026-12-19 |
 | Data integrity validator passes | Pending; catalogue/property data layer not yet implemented | 2026-12-07 |
 | `tsc --noEmit` | Passed via `next build` TypeScript check | 2026-12-07 |
 | ESLint | Passed with one pre-existing warning in the WhatsApp button | 2026-12-07 |

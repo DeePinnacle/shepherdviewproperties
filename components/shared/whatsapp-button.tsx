@@ -2,6 +2,7 @@
 
 import { IoLogoWhatsapp } from "react-icons/io5";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { site } from "@/lib/config/site";
 
 const greeting = `Hello, I would like to know more about ${site.shortName}.`;
@@ -15,8 +16,37 @@ const whatsappUrl = isConfigured
 
 export default function WhatsAppButton() {
   const pathname = usePathname();
+  const isContactPage = pathname === "/contact";
+  const [isContactFormVisible, setIsContactFormVisible] =
+    useState(isContactPage);
 
-  if (pathname.startsWith("/properties/")) {
+  useEffect(() => {
+    if (!isContactPage) {
+      return;
+    }
+
+    const contactForm = document.getElementById("contact-form");
+    if (!contactForm) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setIsContactFormVisible(
+          entries.some((entry) => entry.isIntersecting),
+        );
+      },
+      { threshold: 0 },
+    );
+    observer.observe(contactForm);
+
+    return () => observer.disconnect();
+  }, [isContactPage]);
+
+  if (
+    pathname.startsWith("/properties/") ||
+    (isContactPage && isContactFormVisible)
+  ) {
     return null;
   }
 
@@ -28,7 +58,6 @@ export default function WhatsAppButton() {
         disabled
         title="Contact number not yet configured"
         aria-label={label}
-        aria-description="Contact number not yet configured"
       >
         <IoLogoWhatsapp aria-hidden="true" size={27} />
       </button>
